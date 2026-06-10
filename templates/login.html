@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRIS — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0d0f1a;
+    --surface:#161928;
+    --surface2:#1e2236;
+    --border:#2a2f4a;
+    --blue:#3b82f6;
+    --blue-light:#60a5fa;
+    --text:#e2e8f0;
+    --muted:#8892a4;
+    --danger:#f87171;
+    --green:#4ade80;
+    --font:'DM Sans',sans-serif;
+    --mono:'DM Mono',monospace;
+  }
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+  /* Animated grid background */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(59,130,246,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,.04) 1px, transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+  }
+  /* Glowing orbs */
+  .orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.25;pointer-events:none}
+  .orb1{width:400px;height:400px;background:#3b82f6;top:-100px;left:-100px;animation:drift 8s ease-in-out infinite}
+  .orb2{width:300px;height:300px;background:#8b5cf6;bottom:-80px;right:-80px;animation:drift 10s ease-in-out infinite reverse}
+  @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,20px)}}
+
+  .login-wrap{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:420px;
+    padding:20px;
+  }
+  /* Logo */
+  .brand{
+    text-align:center;
+    margin-bottom:32px;
+  }
+  .brand-icon{
+    width:52px;height:52px;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+    border-radius:14px;
+    display:inline-flex;align-items:center;justify-content:center;
+    margin-bottom:12px;
+    box-shadow:0 0 30px rgba(59,130,246,.4);
+  }
+  .brand-icon svg{width:28px;height:28px;fill:#fff}
+  .brand-name{font-size:22px;font-weight:600;letter-spacing:-.3px}
+  .brand-name span{color:var(--blue-light)}
+  .brand-sub{font-size:13px;color:var(--muted);margin-top:4px}
+
+  /* Card */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:32px;
+    box-shadow:0 24px 64px rgba(0,0,0,.6);
+  }
+  .card-title{font-size:18px;font-weight:600;margin-bottom:6px}
+  .card-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+
+  label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+  .input-wrap{position:relative;margin-bottom:18px}
+  .input-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:var(--muted)}
+  input[type=email],input[type=password]{
+    width:100%;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:var(--text);
+    font-family:var(--font);
+    font-size:14px;
+    padding:11px 12px 11px 38px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  input::placeholder{color:var(--muted)}
+
+  .role-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}
+  .role-btn{
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--muted);
+    font-family:var(--font);
+    font-size:12px;
+    font-weight:500;
+    padding:8px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .role-btn:hover{border-color:var(--blue);color:var(--blue-light)}
+  .role-btn.active{background:rgba(59,130,246,.15);border-color:var(--blue);color:var(--blue-light)}
+
+  .btn-login{
+    width:100%;
+    background:var(--blue);
+    border:none;
+    border-radius:10px;
+    color:#fff;
+    font-family:var(--font);
+    font-size:14px;
+    font-weight:600;
+    padding:12px;
+    cursor:pointer;
+    transition:background .2s, transform .1s;
+    letter-spacing:.01em;
+    margin-top:4px;
+  }
+  .btn-login:hover{background:#2563eb}
+  .btn-login:active{transform:scale(.98)}
+
+  .error{
+    background:rgba(248,113,113,.12);
+    border:1px solid rgba(248,113,113,.3);
+    border-radius:8px;
+    color:var(--danger);
+    font-size:13px;
+    padding:10px 14px;
+    margin-bottom:16px;
+  }
+  .divider{
+    display:flex;align-items:center;gap:12px;
+    color:var(--muted);font-size:12px;
+    margin:20px 0;
+  }
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  .demo-creds{
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .demo-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+  .demo-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;gap:12px}
+  .demo-row:last-child{margin-bottom:0}
+  .demo-role{color:var(--muted)}
+  .demo-cred{font-family:var(--mono);color:var(--text);font-size:11px;cursor:pointer;padding:2px 6px;background:var(--surface);border-radius:4px;border:1px solid var(--border)}
+  .demo-cred:hover{border-color:var(--blue);color:var(--blue-light)}
+
+  .footer-note{text-align:center;margin-top:20px;font-size:12px;color:var(--muted)}
+  .live-badge{
+    display:inline-flex;align-items:center;gap:5px;
+    background:rgba(74,222,128,.1);
+    border:1px solid rgba(74,222,128,.25);
+    border-radius:20px;
+    color:var(--green);
+    font-size:11px;
+    font-weight:500;
+    padding:3px 10px;
+    margin-bottom:16px;
+  }
+  .live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);display:block;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+<link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#3b82f6">
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="login-wrap">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 28 28"><path d="M14 2a6 6 0 100 12A6 6 0 0014 2zM5 16a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8z"/></svg>
+    </div>
+    <div class="brand-name">Class<span>Guard</span> AI</div>
+    <div class="brand-sub">Classroom Discipline Monitoring System</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:center;margin-bottom:16px">
+      <span class="live-badge">System online</span>
+    </div>
+    <div class="card-title">Welcome back</div>
+    <div class="card-sub">Sign in to access the monitoring dashboard</div>
+
+    {% if error %}
+    <div class="error">⚠ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <div class="input-wrap">
+        <label for="email">Email address</label>
+        <svg viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+        <input type="email" id="email" name="email" placeholder="you@institution.edu" required autocomplete="email">
+      </div>
+      <div class="input-wrap">
+        <label for="password">Password</label>
+        <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"/></svg>
+        <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-login">Sign in to dashboard →</button>
+    </form>
+
+    <div class="divider">Demo credentials</div>
+
+    <div class="demo-creds">
+      <div class="demo-title">Quick access</div>
+      <div class="demo-row">
+        <span class="demo-role">Admin</span>
+        <span class="demo-cred" onclick="fillCreds('admin@classguard.ai','admin123')">admin@classguard.ai / admin123</span>
+      </div>
+      <div class="demo-row">
+        <span class="demo-role">Faculty</span>
+        <span class="demo-cred" onclick="fillCreds('faculty@classguard.ai','faculty123')">faculty@classguard.ai / faculty123</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">AI based class room monitoring system developed by team IRIS</div>
+</div>
+
+<script>
+function fillCreds(email, password){
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = password;
+}
+</script>
+</body>
+</html>

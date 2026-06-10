@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#0d0f1a"/>
+  <rect x="180" y="100" width="280" height="160" rx="12" fill="#131626" stroke="#2a2f4a" stroke-width="1.5"/>
+  <circle cx="320" cy="180" r="48" fill="#1a1e30" stroke="#2a2f4a" stroke-width="1.5"/>
+  <circle cx="320" cy="180" r="28" fill="#212540"/>
+  <line x1="275" y1="135" x2="365" y2="225" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="365" y1="135" x2="275" y2="225" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="320" y="290" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#4a5568">No camera — running in simulation mode</text>
+</svg>

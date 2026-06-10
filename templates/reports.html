@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClassGuard AI — Reports</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+  .reports-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .report-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 20px; transition: border-color .2s;
+  }
+  .report-card:hover { border-color: var(--border2); }
+  .report-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; }
+  .report-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .report-desc  { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+  .sessions-panel { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="white" width="18" height="18"><path d="M12 2a5 5 0 100 10A5 5 0 0012 2zM4 18a1 1 0 011-1h14a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3z"/></svg>
+    </div>
+    <div class="logo-text"><span class="logo-main">ClassGuard</span><span class="logo-sub">AI Monitor</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Monitoring</div>
+    <a href="/dashboard" class="nav-link"><svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M2 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H3a1 1 0 01-1-1V4zm0 9a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H3a1 1 0 01-1-1v-4zm9-9a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zm0 9a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg><span>Dashboard</span></a>
+    <a href="/reports" class="nav-link active"><svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg><span>Reports</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">{{ user.name[:2].upper() }}</div>
+      <div class="user-info"><div class="user-name">{{ user.name }}</div><div class="user-role">{{ user.role | capitalize }}</div></div>
+    </div>
+    <a href="/logout" class="logout-btn">Sign out</a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="page-title">Report Generator</div>
+      <div class="breadcrumb">Generate and download PDF session and student reports</div>
+    </div>
+  </header>
+
+  <div class="page active" id="page-reports">
+    <div class="reports-grid">
+      <div class="report-card">
+        <div class="report-icon" style="background:rgba(59,130,246,.15)">📄</div>
+        <div class="report-title">Session report</div>
+        <div class="report-desc">Full session analysis including attention trends, violation breakdown, alerts, and AI recommendations.</div>
+        <select class="class-select" id="session-select" style="width:100%;margin-bottom:10px">
+          {% for sess in sessions %}
+          <option value="{{ sess.id }}">Session {{ sess.id }} — {{ sess.start_time.strftime('%d %b %Y %H:%M') if sess.start_time else 'Unknown' }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary full-width" onclick="exportSession()">↓ Download PDF</button>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon" style="background:rgba(74,222,128,.15)">📊</div>
+        <div class="report-title">Weekly summary</div>
+        <div class="report-desc">7-day class performance overview with session comparisons, top/bottom performers, and trend analysis.</div>
+        <button class="btn btn-primary full-width" onclick="window.open('/api/reports/weekly/pdf','_blank')">↓ Download Weekly PDF</button>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon" style="background:rgba(167,139,250,.15)">👤</div>
+        <div class="report-title">Student report</div>
+        <div class="report-desc">Per-student 30-day discipline history, attention scores, violation log, and behavioural trend.</div>
+        <select class="class-select" id="student-select" style="width:100%;margin-bottom:10px">
+          <option value="">Loading students…</option>
+        </select>
+        <button class="btn btn-primary full-width" onclick="exportStudent()">↓ Download PDF</button>
+      </div>
+    </div>
+
+    <div class="sessions-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Recent sessions</div>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Class</th><th>Start</th><th>Duration</th><th>Students</th><th>Avg Attention</th><th>Violations</th><th>Report</th></tr></thead>
+          <tbody id="sessions-tbody">
+            {% for sess in sessions %}
+            <tr>
+              <td>#{{ sess.id }}</td>
+              <td>{{ sess.classroom.name if sess.classroom else '—' }}</td>
+              <td>{{ sess.start_time.strftime('%d %b %Y %H:%M') if sess.start_time else '—' }}</td>
+              <td>{{ (sess.duration_seconds // 60) }}m</td>
+              <td>{{ sess.student_count }}</td>
+              <td>{{ sess.avg_attention }}%</td>
+              <td>{{ sess.violations | length }}</td>
+              <td><a href="/api/reports/session/{{ sess.id }}/pdf" class="btn btn-outline sm">↓ PDF</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="empty-state">No sessions yet. Start monitoring to create sessions.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+async function loadStudentSelect() {
+  const sel = document.getElementById('student-select'); if(!sel) return;
+  const students = await fetch('/api/students').then(r=>r.json()).catch(()=>[]);
+  sel.innerHTML = students.length
+    ? students.map(s=>`<option value="${s.id}">${s.name} (${s.roll_number})</option>`).join('')
+    : '<option value="">No students</option>';
+}
+function exportSession() {
+  const id = document.getElementById('session-select')?.value;
+  if(id) window.open(`/api/reports/session/${id}/pdf`,'_blank');
+}
+function exportStudent() {
+  const id = document.getElementById('student-select')?.value;
+  if(id) window.open(`/api/reports/student/${id}/pdf`,'_blank');
+}
+document.addEventListener('DOMContentLoaded', loadStudentSelect);
+</script>
+</body>
+</html>

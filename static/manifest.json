@@ -1,0 +1,18 @@
+{
+  "name": "ClassGuard AI",
+  "short_name": "ClassGuard",
+  "description": "AI Classroom Discipline Monitoring System",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#0d0f1a",
+  "theme_color": "#3b82f6",
+  "orientation": "any",
+  "icons": [
+    { "src": "/static/assets/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml" },
+    { "src": "/static/assets/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Live Dashboard", "url": "/dashboard", "description": "Open live monitoring dashboard" },
+    { "name": "Reports",        "url": "/reports",   "description": "View and download reports" }
+  ]
+}
